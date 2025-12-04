@@ -97,10 +97,13 @@ const CHARSET: &str = concat!(
     "23456789", 
 );
 
-
 fn main() {
 
-    // default length
+    
+    // default length of the password.
+    //'usize' is a specially reserved data type
+    // used to keep a length of something
+
     let mut length: usize = 20;
     
     // if there is a command line argument parse it 
@@ -119,7 +122,9 @@ if let Some(arg1) = env::args().nth(1){
 
 }
 
+
 fn generate_safari_like(total_len: usize) -> String {
+
     let mut rng = thread_rng();
     let dist = Uniform::from(0..CHARSET.len());
     let group_size = 5;
@@ -152,6 +157,69 @@ fn generate_safari_like(total_len: usize) -> String {
 
 ```
 
+To pick up a few complicated parts,
+
+```rust
+if let Some(arg1) = env::args().nth(1){
+        length = arg1.parse().unwrap_or_else(|_| {
+...
+        })
+}
+...
+```        
+
+This would be udnerstood like
+```sh
+if Some(arg1) {
+  ...    
+}
+```
+
+args() is a function in 'env' modules. 
+
+args() is an interator, and args().nth(1) returns 
+the second commandline argument (the first one is nth(0), and 
+is the command name itself), and its type is 'Option'. 
+
+'Option' type has two variants.
+
+- Some<T>
+- None
+ 
+```sh
+if Some(arg1) {
+  ...    
+}
+```
+
+means, 
+
+1. If the return value of args().nth(1) is Some(), not None, 
+   execute the commands inside {}, and...
+
+2. We will name the return value as 'arg1'. 
+
+
+One more thing, 
+
+```rust
+        length = arg1.parse().unwrap_or_else(|_| {
+        })
+
+```        
+
+This line has a form of 
+
+```sh
+ arg1.parse().unwrap_or_else(|_| {})
+ ```
+
+unwrap 
+
+```unwarp_or_else``` means that 
+
+
+
 
 
 ### ```Cargo.toml```
@@ -174,6 +242,21 @@ Note, in case the name of the executable binary and the package name
 (= project root direcotry name) differ, one can add ```[[bin]]```
 to explicitly specify the binary name, here 'passgen`.
 
+Then, execute
+
+```sh
+$ cargo build --release
+```
+
+at the project root. 
+
+During the development, it is faster to execute
+
+```sh
+$ cargo run
+```
+
+
 
 By default the executable binary will be created under the directory
 ```./target/release/```. 
@@ -190,7 +273,7 @@ which installs  the binary at ```~/.carbo/bin```.
 if you use cargo.  
 
 
---
+---
 ## Test
 
 Is the path correct?
@@ -203,14 +286,14 @@ $ which passgen
 Can create a password?
 ```sh
 $ passgen
-345Oz-q6li1-53o4I-WSyvO
+345Oz-q6xi8-53o4J-WSyvZ
 ```
 
 A longer one? 
 
 ```sh
 $ passgen 25
-sU5yX-CDtdk-08lgQ-rNBBR-NoWVz
+sU5yX-CDtdk-08ugQ-rNBBR-NpWVz
 ```
 
 All right.
