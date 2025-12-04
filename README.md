@@ -177,7 +177,7 @@ if Some(arg1) {
 
 args() is a function in 'env' modules. 
 
-args() is an interator, and args().nth(1) returns 
+args() is an iterator, and args().nth(1) returns 
 the second commandline argument (the first one is nth(0), and 
 is the command name itself), and its type is 'Option'. 
 
@@ -194,11 +194,11 @@ if Some(arg1) {
 
 means, 
 
-1. If the return value of args().nth(1) is Some(), not None, 
-   execute the commands inside {}, and...
+1. If the expression matches the pattern Some(arg1), not 'None', 
+2. bind the inner value to arg1, and 
+3. execute the block {}.
 
-2. We will name the return value as 'arg1'. 
-
+If the values is None, the block will be skipped. 
 
 One more thing, 
 
@@ -214,14 +214,29 @@ This line has a form of
  arg1.parse().unwrap_or_else(|_| {})
  ```
 
-unwrap 
+The return value of arg1.pars() is 'Result', which 
+has two variant, 
 
-```unwarp_or_else``` means that 
+- Ok<T>
+- Err<E>
+
+The line designates, in case the return value is 'Ok', 
+unwrap 'T' out of 'Ok<T>' and give it back to length. 
+If the return value is Err<E>,  throw it away, and execute
+the block inside {}. 
+
+If we wrote 
+```rust
+        length = arg1.parse().unwrap_or_else(|err| {
+        })
+```        
+
+instead of '|_|', we can refer the content of the error 
+as 'err' in the following blocks. 
 
 
 
-
-
+----
 ### ```Cargo.toml```
 
 ```toml
