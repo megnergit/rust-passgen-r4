@@ -16,39 +16,39 @@
 ---
 ## Motivation
 
-I recently downgraded macOS on my laptop, as the hardware is too old, 
-and could not drive the latest version of macOS. 
+I recently downgraded the macOS on my laptop, as the hardware is too old, 
+and could not drive the latest versions of macOS. 
 
-A few tools that I used to use on the newer version of macOS would
-work any more. One of them is passgen, a safari-like password generator
-(5-5-5 character password, easy to read), written by Java (recent Java
-runtime required to run the code, would not be installed on my draw-back 
-macOS). 
+A few tools that I used to use on the newer versions of macOS would
+not work any more. One of them is passgen, a safari-like password generator
+(5-5-5 characters password, easy to read), written by Java. 
 
-Therefore I will rewrite it with Rust, that still runs on my Ventura. 
+Recent Java runtimes required to run the code are not compatible with 
+my Ventura macbook, therefore I cannot run passgen executable any more. 
+
+Therefore I have to rewrite it with Rust, that still runs on Ventura. 
 
 ---
 ## Project Preparation
 
-I used to create as Rust project by
+I used to create a Rust project by executing 
 
 ```sh
 $ cargo new [project name]
 ```
 
-This does not fit good when we already have a git repository, 
-and pull it locally, as ```cargo new ``` initialize (clean up)
+This does not fit well when we already have a git repository for the project, 
+and pull it locally, because ```cargo new ``` initializes (=clean up)
 an existing directory.
 
-
-In such cases, we will does
+In such cases, we will do
 ```sh
 $ cargo init .
 ```
+and cargo creates ```Cargo.toml``` just the same without cleaning up 
+the contents of the project root. 
 
-and cargo creates ```Cargo.toml``` just the same.
-
-The **final** directory structure will look like this.
+The **final** directory structure will look like the following. 
 ```sh
 $ tree . -L 3
 .
@@ -168,20 +168,21 @@ if let Some(arg1) = env::args().nth(1){
 ...
 ```        
 
-This would be udnerstood like
+This would be understandable as
+
 ```sh
 if Some(arg1) {
   ...    
 }
 ```
 
-args() is a function in 'env' modules. 
+```args()``` is a function in ```env``` modules. 
 
 args() is an iterator, and args().nth(1) returns 
 the second commandline argument (the first one is nth(0), and 
-is the command name itself), and its type is 'Option'. 
+the name of the comman itself), and its type is 'Option'. 
 
-'Option' type has two variants.
+'Option' type of Rust has two variants.
 
 - Some<T>
 - None
@@ -198,7 +199,7 @@ means,
 2. bind the inner value to arg1, and 
 3. execute the block {}.
 
-If the values is None, the block will be skipped. 
+If the values is 'None', the block will be skipped. 
 
 One more thing, 
 
@@ -235,7 +236,6 @@ instead of '|_|', we can refer the content of the error
 as 'err' in the following blocks. 
 
 
-
 ----
 ### ```Cargo.toml```
 
@@ -254,7 +254,7 @@ path = "src/main.rs"
 ```
 
 Note, in case the name of the executable binary and the package name 
-(= project root direcotry name) differ, one can add ```[[bin]]```
+(= project root directory name) differ, one can add ```[[bin]]```
 to explicitly specify the binary name, here 'passgen`.
 
 Then, execute
@@ -271,6 +271,7 @@ During the development, it is faster to execute
 $ cargo run
 ```
 
+to check the error messages. 
 
 
 By default the executable binary will be created under the directory
@@ -283,9 +284,9 @@ a new path in ~/.zshrc, we could do
 $ cargo install --path .
 ```
 
-which installs  the binary at ```~/.carbo/bin```. 
+which installs the binary at ```~/.carbo/bin```. 
 ```~/.carbo/bin``` is usually already in ```$PATH```, 
-if you use cargo.  
+if you use cargo now. 
 
 
 ---
