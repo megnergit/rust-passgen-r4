@@ -311,6 +311,21 @@ $ passgen 25
 sU5yX-CDtdk-08ugQ-rNBBR-NpWVz
 ```
 
+Other possible glitches? 
+
+```sh
+$ passgen 23
+KU6Qn-9i8CX-2uYyf-n4he6-eV6
+
+$ passgen 3
+NZg
+
+$ passgen 0
+
+$ passgen -1
+Usage: passgen [length]
+
+```
 All right.
 
 ---
