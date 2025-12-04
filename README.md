@@ -2,26 +2,218 @@
 
 ## Table of Content
 
+- [Rustt passgen](#rustt-passgen)
+  - [Table of Content](#table-of-content)
+  - [Motivation](#motivation)
+  - [Project Preparation](#project-preparation)
+  - [Source Code Analysis](#source-code-analysis)
+    - [```main.rs```](#mainrs)
+    - [```Cargo.toml```](#cargotoml)
+  - [Test](#test)
+- [END](#end)
 
-Create safari-like passowrd generator to use it on command line
 
+---
 ## Motivation
 
+I recently downgraded macOS on my laptop, as the hardware is too old, 
+and could not drive the latest version of macOS. 
+
+A few tools that I used to use on the newer version of macOS would
+work any more. One of them is passgen, a safari-like password generator
+(5-5-5 character password, easy to read), written by Java (recent Java
+runtime required to run the code, would not be installed on my draw-back 
+macOS). 
+
+Therefore I will rewrite it with Rust, that still runs on my Ventura. 
+
+---
+## Project Preparation
+
+I used to create as Rust project by
+
+```sh
+$ cargo new [project name]
+```
+
+This does not fit good when we already have a git repository, 
+and pull it locally, as ```cargo new ``` initialize (clean up)
+an existing directory.
 
 
-##
-
-as we created repository on github and 
-pull it to local, cargo new does not work (it tries to create a new directory 
-with the same name)
-
-
+In such cases, we will does
 ```sh
 $ cargo init .
 ```
 
+and cargo creates ```Cargo.toml``` just the same.
 
-cargo install --path .
+The **final** directory structure will look like this.
+```sh
+$ tree . -L 3
+.
+├── Cargo.lock
+├── Cargo.toml
+├── LICENSE
+├── README.md
+├── src
+│   └── main.rs
+└── target
+    ├── CACHEDIR.TAG
+    ├── debug
+    │   ├── build
+    │   ├── deps
+    │   ├── examples
+    │   ├── incremental
+    │   ├── passgen
+    │   └── passgen.d
+    └── release
+        ├── build
+        ├── deps
+        ├── examples
+        ├── incremental
+        ├── passgen
+        └── passgen.d
+```
+
+
+---
+## Source Code Analysis
+
+### ```main.rs```
+
+```rs main.go
+use rand::distributions::Uniform;
+use rand::{thread_rng, Rng};
+use std::env;
+
+// make sure to remove
+// 1, l, I
+// 0, o, O
+
+const CHARSET: &str = concat!(
+    "abcdefghijkmnpqrstuvwxyz",
+    "ABCDEFGHJKLMNPQRSTUVWXYZ",
+    "23456789", 
+);
+
+
+fn main() {
+
+    // default length
+    let mut length: usize = 20;
+    
+    // if there is a command line argument parse it 
+    // and use the value as length
+
+if let Some(arg1) = env::args().nth(1){
+        length = arg1.parse().unwrap_or_else(|_| {
+            eprintln!("Usage: passgen [length]");
+            std::process::exit(1);
+            
+        });
+    }
+
+    let pw = generate_safari_like(length);
+    println!("{}", pw);
+
+}
+
+fn generate_safari_like(total_len: usize) -> String {
+    let mut rng = thread_rng();
+    let dist = Uniform::from(0..CHARSET.len());
+    let group_size = 5;
+    
+    let mut result = String::new();
+    let mut remaining = total_len;
+    let mut first = true;
+
+
+    while remaining > 0 {
+        if !first {
+            result.push('-');
+        }
+        first = false;
+
+        let this_group = remaining.min(group_size);
+
+        for _ in 0..this_group {
+            let idx = rng.sample(&dist);
+            result.push(CHARSET.as_bytes()[idx] as char);
+
+        }
+
+        remaining -= this_group;
+
+    }
+
+    result
+}
+
+```
+
+
+
+### ```Cargo.toml```
+
+```toml
+[package]
+name = "rust-passgen-r4"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+rand = "0.8"
+
+[[bin]]
+name = "passgen"
+path = "src/main.rs"
+```
+
+Note, in case the name of the executable binary and the package name 
+(= project root direcotry name) differ, one can add ```[[bin]]```
+to explicitly specify the binary name, here 'passgen`.
+
+
+By default the executable binary will be created under the directory
+```./target/release/```. 
+
+If we would like the binary to be accessible without adding 
+a new path in ~/.zshrc, we could do
+
+```sh
+$ cargo install --path .
+```
+
+which installs  the binary at ```~/.carbo/bin```. 
+```~/.carbo/bin``` is usually already in ```$PATH```, 
+if you use cargo.  
+
+
+--
+## Test
+
+Is the path correct?
+
+```sh
+$ which passgen
+/Users/meg/.cargo/bin/passgen
+```
+
+Can create a password?
+```sh
+$ passgen
+345Oz-q6li1-53o4I-WSyvO
+```
+
+A longer one? 
+
+```sh
+$ passgen 25
+sU5yX-CDtdk-08lgQ-rNBBR-NoWVz
+```
+
+All right.
 
 ---
 # END
